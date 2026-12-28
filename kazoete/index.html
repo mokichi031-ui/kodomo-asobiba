@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="かぞえて">
 <title>かぞえて メンダコ</title>
 <meta name="claude:search" content="3さい向けの数あそびアプリ。おさかなの中からメンダコだけを数える、どっちが多いかを比べる、数字と同じ数をえらぶ、つぎの数を当てる、なんばんめかを答える問題がまざって出る。正解するとサイコロでメンダコがすごろくを進み、ゴールで深海の生き物カードがもらえる。">
@@ -228,6 +228,13 @@ button.tp svg,button.tp .ic{animation:tapw .4s ease-in-out}
 .apad button[data-k=ok]{background:var(--sea);color:#fff}
 #aMsg{color:var(--a);min-height:1.3em}
 @media(max-height:520px) and (orientation:landscape){.abox{width:min(560px,100%)}.apad{grid-template-columns:repeat(6,1fr)}.apad button{min-height:38px;font-size:18px}.abox .aq{font-size:26px!important}}
+/* 10の まとまりの えらぶ ボタン：よこの スマホは 1れつ、ひくい たての スマホは ちいさく */
+@media(max-height:520px) and (max-width:720px) and (orientation:landscape){h1{display:none}}
+@media(max-height:520px) and (orientation:landscape){body:has(.pad[hidden]) .q{grid-column:1/-1}}
+@media(max-height:330px) and (orientation:landscape){#msg{display:none}.ask{font-size:17px;gap:8px}#say{width:36px;height:36px}#say svg{width:22px;height:22px}.q{gap:4px;padding:6px}header .seg button{min-height:32px}.tog{min-height:36px}.cell{height:26px}}
+@media(max-width:520px) and (max-height:640px){.ask{font-size:17px;gap:8px}#say{width:38px;height:38px}#say svg{width:22px;height:22px}#msg{font-size:15px;min-height:0}.q{gap:4px}}
+@media(max-height:520px) and (orientation:landscape){.pad.pic.tens{grid-template-columns:minmax(0,1fr)!important}.pad.pic.tens .mini.ten{--m:clamp(8px,min(5vh,2.4vw),22px);gap:2px}.pad.pic.tens button{padding:3px}}
+@media(max-width:520px) and (max-height:640px){.pad.pic .mini.ten{--m:clamp(8px,4.6vw,17px);gap:2px}.pad.pic button{min-height:0;padding:4px}.pad.pic .mini{--m:26px}}
 </style>
 <script>
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;
@@ -414,17 +421,19 @@ const pad=$('pad'),stage=$('stage');
 /* 11いじょうは 10こずつ ならべる（10の まとまり） */
 const mini=n=>n>10?`<div class="mini ten">${Array.from({length:Math.ceil(n/10)},(_,r)=>`<span>${MDK.repeat(Math.min(10,n-r*10))}</span>`).join('')}</div>`:`<div class="mini">${MDK.repeat(n)}</div>`;
 /* わくに おさまる いちばん 大きい サイズ */
-function fit(n,W,H,cap,rowsMax){let best=[20,n];for(let c=1;c<=n;c++){const r=Math.ceil(n/c);if(rowsMax&&r>rowsMax)continue;const g=Math.max(8,Math.min(18,W*.02));
-  const d=Math.min(cap,(W-(c-1)*g)/c,(H-(r-1)*g)/r/.87);if(d>best[0]+.5||(Math.abs(d-best[0])<=.5&&c>best[1]))best=[d,c]}return [Math.floor(best[0]),best[1]]}
-function field(items,W,H,cap,rowsMax){const [d,c]=fit(items.length,W,H,cap,rowsMax);const g=Math.max(8,Math.min(18,W*.02));
+const gap=(W,n)=>Math.max(n>12?4:6,Math.min(18,W*.02));
+function fit(n,W,H,cap,rowsMax){let best=[0,n];const g=gap(W,n);for(let c=1;c<=n;c++){const r=Math.ceil(n/c);if(rowsMax&&r>rowsMax)continue;
+  const d=Math.min(cap,(W-(c-1)*g)/c,(H-(r-1)*g)/r/.87);if(d>best[0]+.5||(Math.abs(d-best[0])<=.5&&c>best[1]))best=[d,c]}return [Math.max(8,Math.floor(best[0])),best[1]]}
+function field(items,W,H,cap,rowsMax){const [d,c]=fit(items.length,W,H,cap,rowsMax);const g=gap(W,items.length);
   return `<div class="field" style="--d:${d}px;--c:${c};--g:${g}px">${items.join('')}</div>`}
 function itemBtn(i,html,cls,style){const k=S.tapped.indexOf(i);return `<button class="it${cls}${k>=0?' on':''}" data-i="${i}" style="${style||''}" aria-label="${cls.includes('fish')?'おさかな':'メンダコ'}">${html}${k>=0?`<em>${k+1}</em>`:''}</button>`}
+function fitBig(){const el=stage.querySelector('.numbig');if(!el)return;el.style.fontSize='';const H=stage.clientHeight,h=el.offsetHeight;if(h>H)el.style.fontSize=Math.max(28,parseFloat(getComputedStyle(el).fontSize)*H/h*.96)+'px'}
 function renderStage(){
-  const Q=S.Q;stage.innerHTML='';const W=stage.clientWidth,H=Math.max(80,stage.clientHeight);
+  const Q=S.Q;stage.innerHTML='';const W=stage.clientWidth,H=Math.max(30,stage.clientHeight);
   if(Q.t==='count'){stage.innerHTML=field(Q.it.map((x,i)=>x.m?itemBtn(i,MDK,''):itemBtn(i,FSH,' fish','--fc:'+x.c)),W,H,140)}
-  else if(Q.t==='order'){const [d]=fit(Q.len+1,W,H,120,1);
+  else if(Q.t==='order'){const [d]=fit(Q.len+1,W*.9,H,120,1);
     stage.innerHTML=`<div class="orow" style="--d:${d}px;--g:${Math.max(6,Math.min(16,W*.015))}px"><div class="front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>まえ</div>${[...Array(Q.len)].map((_,i)=>itemBtn(i,MDK,i===Q.ans-1?' gd':'')).join('')}</div>`}
-  else if(Q.t==='more'){const n=Math.max(...Q.g);const tw=W*.46-28,th=H-28;const [d,c]=fit(n,tw,th,110);const g=Math.max(6,Math.min(14,tw*.03));
+  else if(Q.t==='more'){const n=Math.max(...Q.g);const tw=W*.46-28,th=H-28;const [d,c]=fit(n,tw,th,110);const g=gap(tw,n);
     stage.innerHTML=`<div class="trays">${Q.g.map((v,i)=>`<button class="tray ans${S.wrong.includes(i)?' no':''}${S.phase!=='q'&&i===Q.ans?' yes':''}" data-n="${i}" aria-label="${i?'みぎ':'ひだり'}"><div class="field" style="--d:${d}px;--c:${Math.min(c,v)};--g:${g}px">${MDK.replace('<svg','<svg class="it" style="color:var(--a)"').repeat(v)}</div></button>`).join('')}</div>`}
   else if(Q.t==='match'){stage.innerHTML=`<div class="numbig">${Q.ans}</div>`}
   else if(Q.t==='next'){stage.innerHTML=`<div class="seq">${Q.seq.map(n=>`<div class="sq"><b>${n}</b>${n>10?'':mini(n)}</div>`).join('')}<div class="sq qm"><b>${S.phase==='q'?'?':Q.ans}</b>${S.phase==='q'||Q.ans>10?'':mini(Q.ans)}</div></div>`}
@@ -457,7 +466,7 @@ function render(){
   renderBoard();
   const Q=S.Q;$('ask').textContent=ASK[Q.t];
   $('msg').textContent=S.phase==='move'?(S.last?'すすめ メンダコ！ これで おしまい':'すすめ メンダコ！'):S.last&&!S.wrong.length?'さいごの もんだい！ '+HELP[Q.t]:S.wrong.length?'ちがうよ。もういちど みてみよう！':HELP[Q.t];
-  renderPad();renderStage();
+  renderPad();renderStage();fitBig();
   $('mDice').hidden=S.phase!=='dice';
   $('goodEq').textContent=goodText();
   $('die').innerHTML=dieSVG(S.die);
