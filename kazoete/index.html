@@ -235,6 +235,7 @@ button.tp svg,button.tp .ic{animation:tapw .4s ease-in-out}
 @media(max-width:520px) and (max-height:640px){.ask{font-size:17px;gap:8px}#say{width:38px;height:38px}#say svg{width:22px;height:22px}#msg{font-size:15px;min-height:0}.q{gap:4px}}
 @media(max-height:520px) and (orientation:landscape){.pad.pic.tens{grid-template-columns:minmax(0,1fr)!important}.pad.pic.tens .mini.ten{--m:clamp(8px,min(5vh,2.4vw),22px);gap:2px}.pad.pic.tens button{padding:3px}}
 @media(max-width:520px) and (max-height:640px){.pad.pic .mini.ten{--m:clamp(8px,4.6vw,17px);gap:2px}.pad.pic button{min-height:0;padding:4px}.pad.pic .mini{--m:26px}}
+.home{display:inline-flex;align-items:center;justify-content:center;padding:0 9px;text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}.home[hidden]{display:none}.home svg{width:1.6em;height:1.6em;flex:none}.bhead{position:relative;z-index:1;pointer-events:none;text-shadow:0 0 2px var(--line),0 0 3px var(--line),0 0 4px var(--line)}header.tight{gap:3px}header.tight .seg{padding:2px}header.tight .seg button{padding:0 5px;font-size:13px}header.tight .zc{display:none}header.tight2{gap:2px}header.tight2 .seg button,header.tight2 .tog{font-size:12px;padding:0 5px}header.tight2 .home svg{width:1.35em;height:1.35em}header.tight .tog{padding:0 7px;font-size:13px}header.tight .home{padding:0 6px}
 </style>
 <script>
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;
@@ -270,7 +271,9 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.c
   <div class="seg" id="lv" aria-label="レベル"></div>
   <button class="tog" id="snd" aria-pressed="true">おと</button>
   <button class="tog" id="zk">ずかん</button>
+  <a class="tog home" id="home" href="../" hidden aria-label="トップに もどる" title="トップに もどる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9.5h4.5v-5h3v5H18V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </header>
+<script>(()=>{const hm=document.getElementById("home");if(!/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname))return;const hd=hm.parentNode,h1=hd.querySelector("h1");const rows=()=>{const ys=[];for(const e of hd.children){const r=e.getBoundingClientRect();if(!r.width)continue;const c=r.top+r.height/2;if(!ys.some(y=>Math.abs(y-c)<14))ys.push(c)}return ys.length};const fit=()=>{const was=h1.style.display+hd.className;h1.style.display="";hd.classList.remove("tight","tight2");hm.hidden=true;const r0=rows();hm.hidden=false;if(rows()>r0)h1.style.display="none";if(rows()>r0){hd.classList.add("tight");if(rows()>r0)hd.classList.add("tight2");if(rows()>r0)hd.classList.remove("tight","tight2")}return was!==h1.style.display+hd.className};fit();addEventListener("resize",fit,true);addEventListener("load",()=>{if(fit())dispatchEvent(new Event("resize"))});document.fonts&&document.fonts.ready.then(()=>{if(fit())dispatchEvent(new Event("resize"))})})()</script>
 
 <section class="track">
   <div class="bhead"><span>スタート</span><span id="bname">すごろく 1まいめ</span><span>ゴールで カード！</span></div>
@@ -462,7 +465,7 @@ function render(){
   document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===S.lv));
   $('snd').setAttribute('aria-pressed',S.snd);
   const own=CARDS.filter(c=>S.cards[c.id]).length;
-  $('zk').textContent=`ずかん ${own}/${TOTAL}`;
+  $('zk').innerHTML=`ずかん<span class="zc"> ${own}/${TOTAL}</span>`;
   renderBoard();
   const Q=S.Q;$('ask').textContent=ASK[Q.t];
   $('msg').textContent=S.phase==='move'?(S.last?'すすめ メンダコ！ これで おしまい':'すすめ メンダコ！'):S.last&&!S.wrong.length?'さいごの もんだい！ '+HELP[Q.t]:S.wrong.length?'ちがうよ。もういちど みてみよう！':HELP[Q.t];
