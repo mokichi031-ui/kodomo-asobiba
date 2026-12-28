@@ -182,6 +182,8 @@ button.tp svg,button.tp .ic{animation:tapw .4s ease-in-out}
 #aMsg{color:var(--a);min-height:1.3em}
 @media(max-height:520px) and (orientation:landscape){.abox{width:min(560px,100%)}.apad{grid-template-columns:repeat(6,1fr)}.apad button{min-height:38px;font-size:18px}.abox .aq{font-size:26px!important}}
 .home{display:inline-flex;align-items:center;justify-content:center;padding:0 9px;text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}.home[hidden]{display:none}.home svg{width:1.6em;height:1.6em;flex:none}.bhead{position:relative;z-index:1;pointer-events:none;text-shadow:0 0 2px var(--line),0 0 3px var(--line),0 0 4px var(--line)}header.tight{gap:3px}header.tight .seg{padding:2px}header.tight .seg button{padding:0 5px;font-size:13px}header.tight .zc{display:none}header.tight2{gap:2px}header.tight2 .seg button,header.tight2 .tog{font-size:12px;padding:0 5px}header.tight2 .home svg{width:1.35em;height:1.35em}header.tight .tog{padding:0 7px;font-size:13px}header.tight .home{padding:0 6px}
+.lockHome{display:inline-flex;white-space:nowrap;padding:0 26px;max-width:100%;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin:6px auto 30px;-webkit-tap-highlight-color:transparent}.lockHome[hidden]{display:none}.lockHome svg{width:1.2em;height:1.2em;flex:none}
+@media(max-height:520px) and (orientation:landscape){.lockbox{gap:4px}.lockbox .pm{width:clamp(56px,16vh,90px)}.lockbox .zzz{font-size:24px}.lockbox h2{font-size:20px;margin:0}.lockbox p{margin:0}#lockLeft{font-size:24px}#lockAt{font-size:17px!important}.lockHome{min-height:44px;font-size:18px;margin:2px auto 28px}}
 </style>
 <script>
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;
@@ -301,8 +303,10 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.c
   <p>たくさん がんばったね！ すこし やすもう</p>
   <p id="lockLeft"></p>
   <p id="lockAt"></p>
+  <a class="big lockHome" id="lockHome" href="../" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9.5h4.5v-5h3v5H18V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>ほかの ゲームへ</a>
   <button class="adultBtn" id="adultBtn" aria-label="大人の方">大人の方</button>
 </div></div>
+<script>if(/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname))document.getElementById("lockHome").hidden=false</script>
 <div class="modal" id="mAdult" hidden><div class="box abox">
   <h2>大人の方へ</h2>
   <p>計算の答えを入れると、メンダコが起きて、もう一度15分遊べます。</p>
